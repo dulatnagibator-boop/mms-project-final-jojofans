@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Jojofans® — Multimedia Collective</title>
-<!-- Библиотека для настоящего 3D-проигрывателя (.glb) -->
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
 <style>
   :root {
@@ -208,6 +207,23 @@
 "use strict";
 
 const MEDIA = {
+  // === КАРТИНКИ (папка images/) ===
+  "image/yerbolat/1": { src: "images/erboimage1.jpg", alt: "Yerbolat Image Study 1" },
+  "image/yerbolat/2": { src: "images/erboimage2.jpg", alt: "Yerbolat Image Study 2" },
+  "image/yerbolat/3": { src: "images/erboimage3.jpe", alt: "Yerbolat Image Study 3" },
+
+  "image/askarali/1": { src: "images/aliimage1.jpg", alt: "Askarali Image Study 1" },
+  "image/askarali/2": { src: "images/aliimage2.jpg", alt: "Askarali Image Study 2" },
+  "image/askarali/3": { src: "images/aliimage3.jpg", alt: "Askarali Image Study 3" },
+
+  "image/tair/1": { src: "images/tairimage1.jpg", alt: "Tair Image Study 1" },
+  "image/tair/2": { src: "images/tairimage2.jpg", alt: "Tair Image Study 2" },
+  "image/tair/3": { src: "images/tairimage3.jpg", alt: "Tair Image Study 3" },
+
+  "image/dulat/1": { src: "images/dulatimage1.jpg", alt: "Dulat Image Study 1" },
+  "image/dulat/2": { src: "images/dulatimage2.jpg", alt: "Dulat Image Study 2" },
+  "image/dulat/3": { src: "images/dulatimage3.jpg", alt: "Dulat Image Study 3" },
+
   // === 3D МОДЕЛИ (папка 3d/) ===
   "3d/yerbolat/1": { src: "3d/erbo1.glb", alt: "Yerbolat 3D Study 1" },
   "3d/yerbolat/2": { src: "3d/erbo2.glb", alt: "Yerbolat 3D Study 2" },
@@ -242,24 +258,22 @@ const MEDIA = {
   "audio/dulat/2": { src: "audios/dulataudio2.mp3", alt: "Dulat Audio Study 2" },
   "audio/dulat/3": { src: "audios/dulataudio3.mp3", alt: "Dulat Audio Study 3" },
 
-  // === ВИДЕО (папка videos/) ===
-  "video/yerbolat/1": { src: "videos/erbovideo1.mp4", alt: "Yerbolat Video Study 1" },
-  "video/yerbolat/2": { src: "videos/erbovideo2.mp4", alt: "Yerbolat Video Study 2" },
-  "video/yerbolat/3": { src: "videos/erbovideo3.mp4", alt: "Yerbolat Video Study 3" },
+  // === ВИДЕО (в корне репозитория, без папки!) ===
+  "video/yerbolat/1": { src: "erbovideo1.mp4", alt: "Yerbolat Video Study 1" },
+  "video/yerbolat/2": { src: "erbovideo2.mp4", alt: "Yerbolat Video Study 2" },
+  "video/yerbolat/3": { src: "erbovideo3.mp4", alt: "Yerbolat Video Study 3" },
 
-  "video/askarali/1": { src: "videos/alivideo1.mp4", alt: "Askarali Video Study 1" },
-  "video/askarali/2": { src: "videos/alivideo2.mp4", alt: "Askarali Video Study 2" },
-  "video/askarali/3": { src: "videos/alivideo3.mp4", alt: "Askarali Video Study 3" },
+  "video/askarali/1": { src: "alivideo1.mp4", alt: "Askarali Video Study 1" },
+  "video/askarali/2": { src: "alivideo2.mp4", alt: "Askarali Video Study 2" },
+  "video/askarali/3": { src: "alivideo3.mp4", alt: "Askarali Video Study 3" },
 
-  "video/tair/1": { src: "videos/tairvideo1.mp4", alt: "Tair Video Study 1" },
-  "video/tair/2": { src: "videos/tairvideo2.mp4", alt: "Tair Video Study 2" },
-  "video/tair/3": { src: "videos/tairvideo3.mp4", alt: "Tair Video Study 3" },
+  "video/tair/1": { src: "tairvideo1.mp4", alt: "Tair Video Study 1" },
+  "video/tair/2": { src: "tairvideo2.mp4", alt: "Tair Video Study 2" },
+  "video/tair/3": { src: "tairvideo3.mp4", alt: "Tair Video Study 3" },
 
-  "video/dulat/1": { src: "videos/dulatvideo1.mp4", alt: "Dulat Video Study 1" },
-  "video/dulat/2": { src: "videos/dulatvideo2.mp4", alt: "Dulat Video Study 2" },
-  "video/dulat/3": { src: "videos/dulatvideo3.mp4", alt: "Dulat Video Study 3" }
-
-  // Сюда позже можно добавить картинки (Photoshop) из папки images/
+  "video/dulat/1": { src: "dulatvideo1.mp4", alt: "Dulat Video Study 1" },
+  "video/dulat/2": { src: "dulatvideo2.mp4", alt: "Dulat Video Study 2" },
+  "video/dulat/3": { src: "dulatvideo3.mp4", alt: "Dulat Video Study 3" }
 };
 const PORTRAITS = {};
 
