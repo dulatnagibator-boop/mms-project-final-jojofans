@@ -1,0 +1,212 @@
+import { useEffect, useRef, useState } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
+
+const presets = [
+  ["Before", 100],
+  ["Split", 50],
+  ["After", 0],
+] as const;
+const clamp = (value: number) => Math.min(100, Math.max(0, value));
+const focus = "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
+
+function Artwork({ after = false }: { after?: boolean }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`absolute inset-0 ${after ? "bg-[#4895ef] text-[#172d42]" : "bg-[#d9dbd5] text-[#343a34]"}`}
+    >
+      <p className="absolute top-[11.7%] left-[2.88%] [font-family:'IBM_Plex_Mono:Regular',monospace] text-[1.322cqw]">
+        PLACEHOLDER / NO FINAL MEDIA
+      </p>
+      <div
+        className={`absolute top-[15.81%] left-[4.69%] [font-family:'Space_Grotesk:Medium',sans-serif] text-[15.024cqw] leading-[normal] font-medium ${after ? "text-[#172d69]" : ""}`}
+      >
+        <p>MAKE</p>
+        <p>ROOM.</p>
+      </div>
+      <p className="absolute top-[80.77%] left-[52.89%] [font-family:'IBM_Plex_Mono:Regular',monospace] text-[1.322cqw]">
+        SPACE FOR YOUR NEXT IDEA.
+      </p>
+    </div>
+  );
+}
+
+function Comparison() {
+  const [split, setSplit] = useState(50);
+  const comparison = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ id: number; cancel: () => void } | null>(null);
+
+  const updateSplit = (clientX: number) => {
+    const bounds = comparison.current?.getBoundingClientRect();
+    if (bounds?.width) {
+      setSplit(clamp(((clientX - bounds.left) / bounds.width) * 100));
+    }
+  };
+
+  const startDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0 || drag.current) return;
+
+    event.preventDefault();
+    event.currentTarget.focus({ preventScroll: true });
+    event.currentTarget.setPointerCapture(event.pointerId);
+
+    const pointerId = event.pointerId;
+    const controller = new AbortController();
+    const finish = (pointerEvent: globalThis.PointerEvent) => {
+      if (pointerEvent.pointerId !== pointerId) return;
+      updateSplit(pointerEvent.clientX);
+      controller.abort();
+      drag.current = null;
+    };
+
+    window.addEventListener(
+      "pointermove",
+      (pointerEvent) => {
+        if (pointerEvent.pointerId === pointerId) updateSplit(pointerEvent.clientX);
+      },
+      { signal: controller.signal },
+    );
+    window.addEventListener("pointerup", finish, { signal: controller.signal });
+    window.addEventListener("pointercancel", finish, { signal: controller.signal });
+
+    drag.current = { id: pointerId, cancel: () => controller.abort() };
+    updateSplit(event.clientX);
+  };
+
+  useEffect(() => () => drag.current?.cancel(), []);
+
+  return (
+    <>
+      <div
+        ref={comparison}
+        role="slider"
+        tabIndex={0}
+        aria-label="Before and after comparison"
+        aria-orientation="horizontal"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(split)}
+        aria-valuetext={`${Math.round(split)}% before, ${100 - Math.round(split)}% after`}
+        className={`relative aspect-video w-full touch-none cursor-ew-resize select-none overflow-hidden rounded-[1.4cqw] ${focus}`}
+        onPointerDown={startDrag}
+        onLostPointerCapture={(event) => {
+          if (drag.current?.id === event.pointerId) {
+            drag.current.cancel();
+            drag.current = null;
+          }
+        }}
+        onKeyDown={(event) => {
+          const changes: Record<string, number> = {
+            ArrowLeft: -1,
+            ArrowDown: -1,
+            ArrowRight: 1,
+            ArrowUp: 1,
+            PageUp: 10,
+            PageDown: -10,
+          };
+          if (event.key === "Home" || event.key === "End") {
+            event.preventDefault();
+            setSplit(event.key === "Home" ? 0 : 100);
+          } else if (Object.prototype.hasOwnProperty.call(changes, event.key)) {
+            event.preventDefault();
+            setSplit((value) => clamp(value + changes[event.key]));
+          }
+        }}
+      >
+        <Artwork />
+        <div className="absolute inset-0" style={{ clipPath: `inset(0 0 0 ${split}%)` }}>
+          <Artwork after />
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 w-[2px] -translate-x-1/2 bg-white"
+          style={{ left: `${split}%` }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1/2 grid size-[clamp(30px,3.947cqw,48px)] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-[clamp(18px,2.14cqw,26px)] text-[#172d42]"
+          style={{ left: `clamp(15px, ${split}%, calc(100% - 15px))` }}
+        >
+          <img
+            alt=""
+            src="/assets/32204.svg"
+            width="48"
+            height="48"
+            className="absolute inset-0"
+            draggable={false}
+          />
+          <span className="relative">↔</span>
+        </div>
+        {split > 0 && (
+          <span className="pointer-events-none absolute top-[2cqw] left-[2cqw] rounded-full bg-[#191d19] px-[2cqw] py-[0.55cqw] text-[clamp(12px,1.15cqw,14px)]">
+            Before
+          </span>
+        )}
+        {split < 100 && (
+          <span className="pointer-events-none absolute top-[2cqw] right-[2cqw] rounded-full bg-[#191d19] px-[2cqw] py-[0.55cqw] text-[clamp(12px,1.15cqw,14px)]">
+            After
+          </span>
+        )}
+      </div>
+      <div className="mt-[2.3cqw] flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-[#d5ddcb]">
+          Drag left for more After, or right for more Before.
+        </p>
+        <div className="flex flex-wrap gap-2" aria-label="Comparison presets" role="group">
+          {presets.map(([label, value]) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={split === value}
+              onClick={() => setSplit(value)}
+              className={`min-h-11 min-w-[72px] cursor-pointer rounded-full px-4 text-sm ${focus} ${split === value ? "bg-[#e7edd9] text-[#191d19]" : "bg-[#30372e] text-white"}`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
+
+export default function App() {
+  const [open, setOpen] = useState(true);
+  return (
+    <main
+      className="min-h-dvh bg-[#191b18] pb-10 text-white [font-family:'Inter:Regular',sans-serif]"
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && open) setOpen(false);
+      }}
+    >
+      <header className="flex flex-wrap items-start justify-between gap-4 px-[4.44%] pt-[4.16%]">
+        <div>
+          <h1 className="[font-family:'Space_Grotesk:Medium',sans-serif] text-[clamp(22px,2.36vw,34px)] font-medium text-[#560bad]">
+            Image study 01 · Student 01
+          </h1>
+          <p className="mt-2 text-xs text-[#b7beab] [font-family:'IBM_Plex_Mono:Regular',monospace]">
+            {open ? "IMAGE / ENLARGED VIEW" : "IMAGE STUDY"}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setOpen((value) => !value)}
+          className={`min-h-11 cursor-pointer rounded-full bg-[#4895ef] px-6 text-sm text-[#172d42] ${focus}`}
+        >
+          {open ? "Close  ×" : "Open comparison"}
+        </button>
+      </header>
+      {open && (
+        <section
+          aria-label="Enlarged image"
+          className="mx-auto mt-[6.25vw] w-[calc(100%-2rem)] max-w-[1216px] [container-type:inline-size] sm:w-[84.44%]"
+        >
+          <Comparison />
+          <p className="mt-[3.3cqw] text-sm text-[#b7beab]">
+            Placeholder comparison demo — replace with your original and edited images.
+          </p>
+        </section>
+      )}
+    </main>
+  );
+}
